@@ -167,7 +167,7 @@ input[type=text]{font:inherit;border:2px solid var(--glasrand);background:rgba(0
     <div class="zaehler" id="muenzer" aria-label="Credits"><svg viewBox="0 0 300 300"><use href="#credit"/></svg><span id="mzahl">0</span></div></div>
   </div>
   <main id="app"></main>
-  <p class="fuss">Erstellt von Marion Klugmann (November 2026) mit freundlicher Unterstützung von Claude.</p>
+  <p class="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
 </div>
 
 <script>
@@ -222,7 +222,25 @@ function kind(v){return v<90?0:v===90?1:v<180?2:v===180?3:v<360?4:5;}
 const RANGE=["kleiner als 90°","genau 90°","zwischen 90° und 180°","genau 180°","zwischen 180° und 360°","genau 360°"];
 
 /* ---------- Zeichnungen ---------- */
-function T(x,y,s,o={}){return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.size||17}" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" fill="#111"${o.bold?' font-weight="700"':''}${o.it?' font-style="italic"':''}>${esc(s)}</text>`;}
+/* Textbreite messen, damit Beschriftungen nicht über Linien oder den Bildrand ragen */
+const _mc=document.createElement("canvas").getContext("2d");
+function mt(s,size,bold){_mc.font=(bold?"700 ":"")+size+"px Arial, sans-serif";return _mc.measureText(String(s)).width;}
+/* Winkelbeschriftung: kleinster Abstand d vom Scheitel auf der Winkelhalbierenden, bei dem der Text ganz im Winkelfeld liegt (Rand m) */
+function wLage(u,v,lab,size,bold,m){
+  const l=Math.hypot(u[0]+v[0],u[1]+v[1])||1,b=[(u[0]+v[0])/l,(u[1]+v[1])/l],phi=Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1])))/2;
+  const w=mt(lab,size,bold)+2,h=size*(/[βγδζξφψρμλκ]/.test(lab)?1.05:0.8),C=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
+  let d=0.5*Math.hypot(w,h)+4;
+  for(const [cx,cy] of C){const al=cx*b[0]+cy*b[1],pe=Math.abs(-cx*b[1]+cy*b[0]);d=Math.max(d,(pe+m/Math.cos(phi))/Math.tan(phi)-al);}
+  let ext=0;for(const [cx,cy] of C)ext=Math.max(ext,Math.hypot(d*b[0]+cx,d*b[1]+cy));
+  return {d,ext,b,ha:Math.abs(b[0])*w/2+Math.abs(b[1])*h/2};
+}
+/* liegt ein Textkasten (Mitte cx,cy; Breite w, Höhe h) mit Rand m ganz im Dreieck P? */
+function passt(P,cx,cy,w,h,m){const ori=Math.sign((P[1][0]-P[0][0])*(P[2][1]-P[0][1])-(P[1][1]-P[0][1])*(P[2][0]-P[0][0]));
+  for(let i=0;i<3;i++){const A=P[i],B=P[(i+1)%3],l=Math.hypot(B[0]-A[0],B[1]-A[1])||1;
+    for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=cx+dx*w/2,y=cy+dy*h/2;
+      if(ori*((B[0]-A[0])*(y-A[1])-(B[1]-A[1])*(x-A[0]))/l<m)return false;}}return true;}
+const NA=o=>o&&o.nx!=null?` data-nx="${o.nx.toFixed(3)}" data-ny="${o.ny.toFixed(3)}"`:"";
+function T(x,y,s,o={}){return `<text${NA(o)} x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.size||17}" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" fill="#111"${o.bold?' font-weight="700"':''}${o.it?' font-style="italic"':''}>${esc(s)}</text>`;}
 function angleSVG(deg,showVal){
   /* Winkel wird in einem großen Feld gezeichnet, danach wird das Bild eng auf die Zeichnung zugeschnitten (kein leerer Rand) */
   const cx=0, cy=0, R=deg<=180?150:100;
@@ -255,7 +273,7 @@ function triSVG(pts,o={}){
   /* sehr kurze Grundseite: Dreieck so drehen, dass die längste Seite unten liegt (Umlaufsinn bleibt) */
   const d2=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]), L=[[0,1],[1,2],[0,2]].map(([i,j])=>({i,j,l:d2(pts[i],pts[j])}));
   const lmax=Math.max(...L.map(x=>x.l)), base=d2(pts[0],pts[1]);
-  if(base<0.6*lmax){const m=L.find(x=>x.l===lmax);
+  if(base<0.8*lmax){const m=L.find(x=>x.l===lmax);
     const rot=(p,c,a)=>[c[0]+(p[0]-c[0])*Math.cos(a)-(p[1]-c[1])*Math.sin(a),c[1]+(p[0]-c[0])*Math.sin(a)+(p[1]-c[1])*Math.cos(a)];
     const k=[0,1,2].find(x=>x!==m.i&&x!==m.j);
     let a=-Math.atan2(pts[m.j][1]-pts[m.i][1],pts[m.j][0]-pts[m.i][0]);
@@ -270,11 +288,11 @@ function triSVG(pts,o={}){
   for(const i of show){
     const oo=[0,1,2].filter(j=>j!==i).map(j=>P[j]);
     const u=U(oo[0][0]-P[i][0],oo[0][1]-P[i][1]), v=U(oo[1][0]-P[i][0],oo[1][1]-P[i][1]);
-    const lab=(o.angles||{})[i]||"", tw=0.6*16*Math.max(lab.length,1), half=interior(pts,i)*Math.PI/360;
+    const lab=(o.angles||{})[i]||"";
     const l1=Math.hypot(oo[0][0]-P[i][0],oo[0][1]-P[i][1]), l2=Math.hypot(oo[1][0]-P[i][0],oo[1][1]-P[i][1]);
-    let tR=Math.max(16,(tw/2+5)/Math.sin(half)); if(i===o.right&&lab)tR=Math.max(tR,tw/2+18);
-    const r=lab?Math.min(0.42*Math.min(l1,l2),Math.max(34,tR+tw/2+8)):26;
-    if(lab&&tR+tw/2>r)tR=r+tw/2+5;
+    let tR=0,r=26;
+    if(lab){const WL=wLage(u,v,lab,16,true,3);tR=WL.d;if(i===o.right)tR=Math.max(tR,WL.ha+16);
+      r=Math.min(Math.max(34,tR+WL.ha+5),Math.max(26,0.8*Math.min(l1,l2)));}
     const cr=u[0]*v[1]-u[1]*v[0];
     s+=`<path d="M${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)} L${(P[i][0]+r*u[0]).toFixed(1)} ${(P[i][1]+r*u[1]).toFixed(1)} A${r.toFixed(1)} ${r.toFixed(1)} 0 0 ${cr>0?1:0} ${(P[i][0]+r*v[0]).toFixed(1)} ${(P[i][1]+r*v[1]).toFixed(1)} Z" fill="#e6e6e6" stroke="#111" stroke-width="1.4"/>`;
     const bi=U(u[0]+v[0],u[1]+v[1]);
@@ -286,10 +304,38 @@ function triSVG(pts,o={}){
   for(const k in SI){const [i,j]=SI[k],M=[(P[i][0]+P[j][0])/2,(P[i][1]+P[j][1])/2],d=U(P[j][0]-P[i][0],P[j][1]-P[i][1]);let n=[-d[1],d[0]];
     if((M[0]-G[0])*n[0]+(M[1]-G[1])*n[1]<0)n=[-n[0],-n[1]];
     if((o.ticks||[]).includes(k))for(const off of[-5,5]){const c=[M[0]+off*d[0],M[1]+off*d[1]];s+=`<line x1="${(c[0]-9*n[0]).toFixed(1)}" y1="${(c[1]-9*n[1]).toFixed(1)}" x2="${(c[0]+9*n[0]).toFixed(1)}" y2="${(c[1]+9*n[1]).toFixed(1)}" stroke="#111" stroke-width="2.5"/>`;}
-    if(o.sides&&o.sides[k]){const t=o.sides[k],off=12+Math.abs(n[0])*t.length*5+Math.abs(n[1])*10;s+=T(M[0]+off*n[0],M[1]+off*n[1],t,{it:t.length===1,size:17});}
+    if(o.sides&&o.sides[k]){const t=o.sides[k],off=12+Math.abs(n[0])*t.length*5+Math.abs(n[1])*10;s+=T(M[0]+off*n[0],M[1]+off*n[1],t,{it:t.length===1,size:17,nx:n[0],ny:n[1]});}
   }
-  if(o.vlabels!==false)P.forEach((p,i)=>{const d=U(p[0]-G[0],p[1]-G[1]);s+=T(p[0]+18*d[0],p[1]+18*d[1],"ABC"[i],{bold:true,size:18});});
+  if(o.vlabels!==false)P.forEach((p,i)=>{const d=U(p[0]-G[0],p[1]-G[1]);s+=T(p[0]+18*d[0],p[1]+18*d[1],"ABC"[i],{bold:true,size:18,nx:d[0],ny:d[1]});});
   return s+"</svg>";
+}
+
+/* Nachkontrolle im Browser: Seiten- und Eckenbeschriftungen, die eine andere Beschriftung oder eine Linie berühren, werden nach außen geschoben;
+   danach wird das Bild so vergrößert, dass alle Beschriftungen vollständig sichtbar sind */
+function entzerre(svg){
+  try{
+  const vb=svg.viewBox&&svg.viewBox.baseVal;if(!vb||!vb.width)return;
+  const texts=[...svg.querySelectorAll("text")];if(!texts.length)return;
+  const segs=[];
+  svg.querySelectorAll("line").forEach(l=>{const w=+l.getAttribute("stroke-width")||1,st=l.getAttribute("stroke");if(w<2||st==="transparent")return;
+    segs.push([+l.getAttribute("x1"),+l.getAttribute("y1"),+l.getAttribute("x2"),+l.getAttribute("y2"),w]);});
+  svg.querySelectorAll("polygon").forEach(pg=>{const w=+pg.getAttribute("stroke-width")||1;if(w<2)return;
+    const p=pg.getAttribute("points").trim().split(/\s+/).map(q=>q.split(",").map(Number));
+    for(let i=0;i<p.length;i++){const A=p[i],B=p[(i+1)%p.length];segs.push([A[0],A[1],B[0],B[1],w]);}});
+  const box=t=>{const r=t.getBBox();return {x:r.x-1,y:r.y+r.height*0.12-1,w:r.width+2,h:r.height*0.76+2};};
+  const ueb=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+  const linie=(b,s)=>{const pd=s[4]/2+1;for(let k=0;k<=40;k++){const x=s[0]+(s[2]-s[0])*k/40,y=s[1]+(s[3]-s[1])*k/40;
+    if(x>b.x-pd&&x<b.x+b.w+pd&&y>b.y-pd&&y<b.y+b.h+pd)return true;}return false;};
+  const stoert=t=>{const b=box(t);return texts.some(o=>o!==t&&ueb(b,box(o)))||segs.some(s=>linie(b,s));};
+  const bew=texts.filter(t=>t.dataset.nx!=null);
+  for(let runde=0;runde<3;runde++)for(const t of bew){let n=0;const nx=+t.dataset.nx,ny=+t.dataset.ny;
+    while(n<30&&stoert(t)){t.setAttribute("x",(+t.getAttribute("x")+2*nx).toFixed(1));t.setAttribute("y",(+t.getAttribute("y")+2*ny).toFixed(1));n++;}}
+  let x0=vb.x,y0=vb.y,x1=vb.x+vb.width,y1=vb.y+vb.height;
+  texts.forEach(t=>{const b=box(t);x0=Math.min(x0,b.x-4);y0=Math.min(y0,b.y-4);x1=Math.max(x1,b.x+b.w+4);y1=Math.max(y1,b.y+b.h+4);});
+  if(x0<vb.x||y0<vb.y||x1>vb.x+vb.width||y1>vb.y+vb.height){const f=(x1-x0)/vb.width,m=/width:\s*(\d+(\.\d+)?)px/.exec(svg.getAttribute("style")||"");
+    svg.setAttribute("viewBox",[x0,y0,x1-x0,y1-y0].map(q=>q.toFixed(1)).join(" "));
+    if(m)svg.setAttribute("style",svg.getAttribute("style").replace(m[0],"width:"+Math.round(+m[1]*f)+"px"));}
+  }catch(e){}
 }
 
 /* ================= Aufgaben ================= */
@@ -378,7 +424,7 @@ function g1d(lv){
 const gU=(x,y)=>{const l=Math.hypot(x,y)||1;return[x/l,y/l];};
 const gE=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const gZ=(x,d)=>{const f=Math.pow(10,d==null?1:d);return String(Math.round(x*f)/f).replace(".",",");};
-function gT(x,y,s,o){o=o||{};return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+(o.size||16)+'" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" fill="'+(o.fill||"#000")+'"'+(o.bold?' font-weight="700"':'')+(o.it?' font-style="italic"':'')+'>'+gE(s)+'</text>';}
+function gT(x,y,s,o){o=o||{};return '<text'+NA(o)+' x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="'+(o.size||16)+'" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" fill="'+(o.fill||"#000")+'"'+(o.bold?' font-weight="700"':'')+(o.it?' font-style="italic"':'')+'>'+gE(s)+'</text>';}
 /* rtSvg({e:["A","B","C"], r:2, L:[4,3], rot:0, s:{a:"5 cm"}, farbe:{c:"#C62828"}, klick:false, w:260})
    e = Ecken gegen den Uhrzeigersinn · r = Index der Ecke mit dem rechten Winkel · L = [Länge zur nächsten Ecke, Länge zur übernächsten]
    rot = Drehung in Grad · s = Seitenbeschriftung (Schlüssel = kleiner Buchstabe; fehlt eine Seite, steht ihr Buchstabe; s:false = keine)
@@ -403,10 +449,12 @@ function rtSvg(o){
   s+='<circle cx="'+(P[r][0]+9.5*bi[0]).toFixed(1)+'" cy="'+(P[r][1]+9.5*bi[1]).toFixed(1)+'" r="2.8" fill="#000"/>';
   /* wk: [{i:Index der Ecke, t:"α" oder "35°", f:true = oranger Bogen (nur Entdecker/Benennen)}] */
   (o.wk||[]).forEach(w=>{const i=w.i,j=(i+1)%3,k=(i+2)%3,u1=gU(P[j][0]-P[i][0],P[j][1]-P[i][1]),v1=gU(P[k][0]-P[i][0],P[k][1]-P[i][1]);
-    const l1=Math.hypot(P[j][0]-P[i][0],P[j][1]-P[i][1]),l2=Math.hypot(P[k][0]-P[i][0],P[k][1]-P[i][1]),rr=Math.min(w.r||32,.4*Math.min(l1,l2));
+    const l1=Math.hypot(P[j][0]-P[i][0],P[j][1]-P[i][1]),l2=Math.hypot(P[k][0]-P[i][0],P[k][1]-P[i][1]),rr0=Math.min(w.r||32,.4*Math.min(l1,l2));let rr=rr0;
     const c1=u1[0]*v1[1]-u1[1]*v1[0],b1=gU(u1[0]+v1[0],u1[1]+v1[1]),col=w.f?"#C2410C":"#000";
+    let d=rr+12;if(w.t){const WL=wLage(u1,v1,String(w.t),16,true,3);d=Math.max(WL.d,rr+WL.ha+4);
+      if(d-WL.ha-6>rr){rr=Math.min(d-WL.ha-6,.8*Math.min(l1,l2));d=Math.max(WL.d,rr+WL.ha+4);}
+      if(!passt(P,P[i][0]+d*b1[0],P[i][1]+d*b1[1],mt(w.t,16,true)+2,13,2))o.passt=false;}
     s+='<path d="M'+P[i][0].toFixed(1)+' '+P[i][1].toFixed(1)+' L'+(P[i][0]+rr*u1[0]).toFixed(1)+' '+(P[i][1]+rr*u1[1]).toFixed(1)+' A'+rr.toFixed(1)+' '+rr.toFixed(1)+' 0 0 '+(c1>0?1:0)+' '+(P[i][0]+rr*v1[0]).toFixed(1)+' '+(P[i][1]+rr*v1[1]).toFixed(1)+' Z" fill="'+(w.f?"#FBEADF":"#e9e9e9")+'" stroke="'+col+'" stroke-width="'+(w.f?2.6:1.3)+'"/>';
-    const ang=Math.acos(Math.max(-1,Math.min(1,u1[0]*v1[0]+u1[1]*v1[1]))),tl=String(w.t||"").length,d=Math.max(rr+12,(tl*4.5+8)/Math.sin(ang/2));
     if(w.t)s+=gT(P[i][0]+d*b1[0],P[i][1]+d*b1[1],w.t,{bold:true,size:16,fill:col});});
   const lab=[];
   for(let k=0;k<3;k++){
@@ -416,10 +464,10 @@ function rtSvg(o){
     s+='<line class="seite" data-s="'+nm+'" x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" stroke="'+f+'" stroke-width="'+(f==="#000"?3:5)+'" stroke-linecap="round"/>';
     if(o.klick)s+='<line class="hit" data-s="'+nm+'" x1="'+A[0].toFixed(1)+'" y1="'+A[1].toFixed(1)+'" x2="'+B[0].toFixed(1)+'" y2="'+B[1].toFixed(1)+'" stroke="transparent" stroke-width="24" style="cursor:pointer"/>';
     if(o.s!==false){const t=o.s&&o.s[nm]!=null?o.s[nm]:nm;if(t!==""){const off=13+Math.abs(nn[0])*t.length*4.6+Math.abs(nn[1])*6;
-      lab.push(gT(M[0]+off*nn[0],M[1]+off*nn[1],t,{it:t.length===1,size:o.fs||16,fill:f==="#000"?"#000":f,bold:f!=="#000"}));}}
+      lab.push(gT(M[0]+off*nn[0],M[1]+off*nn[1],t,{it:t.length===1,size:o.fs||16,fill:f==="#000"?"#000":f,bold:f!=="#000",nx:nn[0],ny:nn[1]}));}}
   }
   s+=lab.join("");
-  for(let k=0;k<3;k++){const q=gU(P[k][0]-G[0],P[k][1]-G[1]);s+=gT(P[k][0]+17*q[0],P[k][1]+17*q[1],e[k],{bold:true,size:17});}
+  for(let k=0;k<3;k++){const q=gU(P[k][0]-G[0],P[k][1]-G[1]);s+=gT(P[k][0]+17*q[0],P[k][1]+17*q[1],e[k],{bold:true,size:17,nx:q[0],ny:q[1]});}
   return s+'</svg>';
 }
 /* qSvg(a,b): rechtwinkliges Dreieck ABC (A links unten, B rechts unten, rechter Winkel bei C oben) mit Quadraten über allen drei Seiten; feste Größe (1 cm = u px) */
@@ -605,7 +653,12 @@ function tri3(lv){
   const n=(r+1)%3,p=(r+2)%3,w=lv===1?pick([0,0,1]):pick([n,p]),kipp=lv===2?rnd(4,16):0;
   const h=e[r].toLowerCase(),gk=e[w].toLowerCase(),ak=e[w===n?p:n].toLowerCase(),g=GRK[e[w]];
   const bild=(th,H,s,wt)=>{const gkL=H*Math.sin(th*GR_),akL=H*Math.cos(th*GR_);
-    return rtSvg({e,r,L:w===n?[akL,gkL]:[gkL,akL],kipp,w:320,s:s||{},wk:[{i:w,t:wt||g}]});};
+    /* Skizze: die kürzere Kathete wird mindestens 45 % so lang wie die längere gezeichnet, damit Winkel- und Seitenbeschriftungen Platz haben */
+    /* passt die Winkelbeschriftung nicht hinein, wird die kürzere Kathete schrittweise länger gezeichnet */
+    const mx=Math.max(akL,gkL);let z;
+    for(const q of [.45,.55,.65,.75,.85,1]){const A2=Math.max(akL,q*mx),G2=Math.max(gkL,q*mx),O={e,r,L:w===n?[A2,G2]:[G2,A2],kipp,w:320,s:s||{},wk:[{i:w,t:wt||g}]};
+      z=rtSvg(O);if(O.passt!==false)break;}
+    return z;};
   return {e,r,w,h,gk,ak,g,bild};
 }
 const EINH3=lv=>lv<2?{u:"cm",st:1,g:()=>rnd(30,120)/10}:pick([{u:"cm",st:1,g:()=>rnd(30,150)/10},{u:"m",st:2,g:()=>rnd(120,950)/100},{u:"km",st:3,g:()=>rnd(500,4000)/1000}]);
@@ -728,8 +781,18 @@ function g3d(lv){
 /* ================= Level 4: Sinussatz ================= */
 /* gdSvg: allgemeines Dreieck, erste Ecke links unten, gegen den Uhrzeigersinn; Winkelgröße im Bogen */
 function gdSvg(o){
-  const e=o.e||["A","B","C"],vn=o.vn||e,r=Math.PI/180,al=o.al,be=o.be,ga=180-al-be;
-  const b=Math.sin(be*r)/Math.sin(ga*r),raw=[[0,0],[1,0],[b*Math.cos(al*r),b*Math.sin(al*r)]];
+  /* passt eine Winkelbeschriftung nicht ins Dreieck, wird die Skizze schrittweise weniger spitz gezeichnet (die Beschriftung bleibt) */
+  const ga=180-o.al-o.be;let z;
+  for(const t of [0,.15,.3,.45,.6,.75]){const f=x=>x+t*(60-x);z=gdSvg0(o,f(o.al),f(o.be));if(z.ok)break;}
+  return z.s;
+}
+function gdSvg0(o,al,be){
+  const e=o.e||["A","B","C"],vn=o.vn||e,r=Math.PI/180,ga=180-al-be;let ok=true;
+  const b=Math.sin(be*r)/Math.sin(ga*r);let raw=[[0,0],[1,0],[b*Math.cos(al*r),b*Math.sin(al*r)]];
+  /* sehr schmales Dreieck: so drehen, dass die längste Seite unten waagerecht liegt (Umlaufsinn bleibt), damit alle Beschriftungen Platz haben */
+  {const SL=[[0,1],[1,2],[2,0]].map(([i,j])=>({i,j,l:Math.hypot(raw[j][0]-raw[i][0],raw[j][1]-raw[i][1])})),mx=SL.reduce((p,q)=>q.l>p.l?q:p);
+   if(mx.i!==0&&1<0.75*mx.l){const a=-Math.atan2(raw[mx.j][1]-raw[mx.i][1],raw[mx.j][0]-raw[mx.i][0]),c0=raw[mx.i];
+     raw=raw.map(p=>[(p[0]-c0[0])*Math.cos(a)-(p[1]-c0[1])*Math.sin(a),(p[0]-c0[0])*Math.sin(a)+(p[1]-c0[1])*Math.cos(a)]);}}
   const xs=raw.map(p=>p[0]),ys=raw.map(p=>p[1]),dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys);
   const W=o.bw||400,pad=44,H=Math.round(Math.max(160,Math.min(250,2*pad+(W-2*pad)*dy/dx)));
   const sc=Math.min((W-2*pad)/dx,(H-2*pad)/dy),ox=(W-sc*(Math.max(...xs)+Math.min(...xs)))/2,oy=(H+sc*(Math.max(...ys)+Math.min(...ys)))/2;
@@ -740,8 +803,8 @@ function gdSvg(o){
     const oo=[0,1,2].filter(j=>j!==i).map(j=>P[j]);
     const u=gU(oo[0][0]-P[i][0],oo[0][1]-P[i][1]),v=gU(oo[1][0]-P[i][0],oo[1][1]-P[i][1]);
     const l1=Math.hypot(oo[0][0]-P[i][0],oo[0][1]-P[i][1]),l2=Math.hypot(oo[1][0]-P[i][0],oo[1][1]-P[i][1]);
-    const tw=0.6*15*Math.max(String(lab).length,1),half=ang[i]*r/2;
-    let tR=Math.max(15,(tw/2+4)/Math.sin(half));const rr=Math.min(0.45*Math.min(l1,l2),Math.max(30,tR+tw/2+7));if(tR+tw/2>rr)tR=rr+tw/2+4;
+    let tR=15,rr=30;if(lab!==""){const WL=wLage(u,v,String(lab),15,true,3);tR=WL.d;rr=Math.min(Math.max(30,tR+WL.ha+5),Math.max(26,0.8*Math.min(l1,l2)));
+      if(!passt(P,P[i][0]+tR*WL.b[0],P[i][1]+tR*WL.b[1],mt(lab,15,true)+2,12,2))ok=false;}
     const cr=u[0]*v[1]-u[1]*v[0],bi=gU(u[0]+v[0],u[1]+v[1]);
     s+=`<path d="M${P[i][0].toFixed(1)} ${P[i][1].toFixed(1)} L${(P[i][0]+rr*u[0]).toFixed(1)} ${(P[i][1]+rr*u[1]).toFixed(1)} A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 ${cr>0?1:0} ${(P[i][0]+rr*v[0]).toFixed(1)} ${(P[i][1]+rr*v[1]).toFixed(1)} Z" fill="#e9e9e9" stroke="#000" stroke-width="1.3"/>`;
     if(lab!=="")s+=gT(P[i][0]+tR*bi[0],P[i][1]+tR*bi[1],lab,{bold:true,size:15});}
@@ -750,10 +813,10 @@ function gdSvg(o){
     let nn=[-d[1],d[0]];if((M[0]-G[0])*nn[0]+(M[1]-G[1])*nn[1]<0)nn=[-nn[0],-nn[1]];
     s+=`<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="#000" stroke-width="3" stroke-linecap="round"/>`;
     const t=o.s&&o.s[nm]!=null?o.s[nm]:nm;if(t!==""){const off=13+Math.abs(nn[0])*t.length*4.4+Math.abs(nn[1])*6;
-      lab.push(gT(M[0]+off*nn[0],M[1]+off*nn[1],t,{it:t.length===1,size:16}));}}
+      lab.push(gT(M[0]+off*nn[0],M[1]+off*nn[1],t,{it:t.length===1,size:16,nx:nn[0],ny:nn[1]}));}}
   s+=lab.join("");
-  for(let k=0;k<3;k++){const q=gU(P[k][0]-G[0],P[k][1]-G[1]),L=String(vn[k]).length;s+=gT(P[k][0]+(17+(L-1)*7)*q[0],P[k][1]+(17+(L>1?4:0))*q[1],vn[k],{bold:true,size:17});}
-  return s+"</svg>";
+  for(let k=0;k<3;k++){const q=gU(P[k][0]-G[0],P[k][1]-G[1]),L=String(vn[k]).length;s+=gT(P[k][0]+(17+(L-1)*7)*q[0],P[k][1]+(17+(L>1?4:0))*q[1],vn[k],{bold:true,size:17,nx:q[0],ny:q[1]});}
+  return {s:s+"</svg>",ok};
 }
 const FRb=(z,n)=>`<span class="fr"><span>${z}</span><span>${n}</span></span>`;
 const exH=a=>{a.exh=true;return a;};
@@ -1128,6 +1191,7 @@ function show(){
   else h+=`<div class="num" id="numForm"><label for="ein">Antwort:</label><input type="text" id="ein"${a.frei?' autocapitalize="off" spellcheck="false"':' inputmode="decimal"'} autocomplete="off">${a.frei?"":` <span class="einheit">${EINH}</span>`}${a.satz?"":'<button class="btn" type="button" id="pruefBtn">Prüfen</button>'}</div>`+(a.satz?`<div class="num satzz"><label for="satz">Antwortsatz:</label><input type="text" id="satz" autocomplete="off" spellcheck="false"><button class="btn" type="button" id="pruefBtn">Prüfen</button></div>`:"");
   h+=`<div id="fb"></div></section>`;
   app.innerHTML=h;
+  app.querySelectorAll(".fig svg").forEach(entzerre);
   document.getElementById("abbr").addEventListener("click",home);
   const hinweis=()=>{document.getElementById("fb").innerHTML=`<div class="fb hinweis">Prüfe noch einmal! <span>Du hast noch einen zweiten Versuch.</span></div>`;};
   if(a.opts)app.querySelectorAll("[data-o]").forEach(b=>b.addEventListener("click",()=>{
