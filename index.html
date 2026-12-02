@@ -207,7 +207,9 @@ try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}cat
 S.bonus=S.bonus||{};S.topf=S.topf||0;S.muenzen=S.muenzen||0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const stars=id=>S.stars[id]||0;
-function offen(sp){if(S.lehrer)return true;const i=ALLE.findIndex(t=>t.id===sp.id);return i===0||stars(ALLE[i-1].id)>=1;}
+/* Level 3 ist immer frei (Start bei 3-1), auch ohne Sterne in Level 1 und 2 */
+const FREI=["1a","3a"];
+function offen(sp){if(S.lehrer)return true;const i=ALLE.findIndex(t=>t.id===sp.id);return i===0||FREI.includes(sp.id)||stars(ALLE[i-1].id)>=1;}
 const bossOffen=()=>S.lehrer||ALLE.every(t=>stars(t.id)>=1);
 const summe=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
 
