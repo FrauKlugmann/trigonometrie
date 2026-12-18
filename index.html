@@ -740,7 +740,7 @@ function steigung3(){
   if(Math.random()<.65){let p,th;do{p=pick([5,6,8,10,12,15,18,20,25,30,35,40]);th=Math.atan(p/100)/GR_;}while(!fair(th,0));
     return aufg(`Eine Straße hat ${p} % Steigung. Wie groß ist der Steigungswinkel? Runde auf ganze Grad.`,null,th,0,"°",`${p} % heißt: ${p} m Höhe auf 100 m waagerecht. tan α = ${p}/100 = ${kz(p/100)}, also α ≈ ${Math.round(th)}°`);}
   let w,p;do{w=rnd(2,20);p=Math.tan(w*GR_)*100;}while(!fair(p,0));
-  return aufg(`Eine Straße steigt mit ${w}° an. Wie viel Prozent Steigung sind das? Runde auf ganze Prozent.`,null,p,0,"%",`tan ${w}° ≈ ${kz(rw(Math.tan(w*GR_),4))}, also etwa ${Math.round(p)} m Höhe auf 100 m waagerecht: ${Math.round(p)} %`);
+  return aufg(`Eine Straße steigt mit ${w}° an. Wie viel Prozent Steigung sind das? Runde auf ganze Prozent.`,null,p,0,"%",`tan(${w}°) ≈ ${kz(rw(Math.tan(w*GR_),4))}, also etwa ${Math.round(p)} m Höhe auf 100 m waagerecht: ${Math.round(p)} %`);
 }
 function g3c(lv){
   if(lv===0)return Math.random()<.2?formel3("tan"):Math.random()<.2?mc("Welche Seite kommt beim Tangens nicht vor?",null,"die Hypotenuse",["die Gegenkathete","die Ankathete","Alle Seiten kommen vor."],"tan α = Gegenkathete / Ankathete. Die Hypotenuse brauchst du nicht."):aufst3("tan",0);
@@ -756,7 +756,7 @@ function g3d(lv){
     ()=>W(()=>{const L=pick([4,4.5,5,6,7]),d=rnd(10,25)/10,x=Math.acos(d/L)/GR_;
       return{q:`Eine ${kz(L)} m lange Leiter lehnt an einer Wand. Ihr Fuß steht ${kz(d)} m von der Wand entfernt. Welchen Winkel bildet die Leiter mit dem Boden?`,x,st:0,u:"°",ex:`cos α = ${kz(d)} m / ${kz(L)} m, also α ≈ ${Math.round(x)}°`};}),
     ()=>W(()=>{const S=rnd(40,120),w=rnd(25,65),x=S*Math.sin(w*GR_);
-      return{q:`Mias Drachenschnur ist ${S} m lang und straff gespannt. Sie bildet mit dem Boden einen Winkel von ${w}°. Wie hoch fliegt der Drachen (ohne Armhöhe)?`,x,st:2,u:"m",ex:`sin ${w}° = h / ${S} m, also h = ${S} m · sin ${w}° ≈ ${zz(x,2)} m`};}),
+      return{q:`Mias Drachenschnur ist ${S} m lang und straff gespannt. Sie bildet mit dem Boden einen Winkel von ${w}°. Wie hoch fliegt der Drachen (ohne Armhöhe)?`,x,st:2,u:"m",ex:`sin(${w}°) = h / ${S} m, also h = ${S} m · sin(${w}°) ≈ ${zz(x,2)} m`};}),
     ()=>W(()=>{const h=rnd(15,20),t=rnd(25,32),x=Math.atan(h/t)/GR_;
       return{q:`Eine Treppenstufe ist ${h} cm hoch und ${t} cm tief. Wie groß ist der Steigungswinkel der Treppe?`,x,st:0,u:"°",ex:`tan α = ${h} cm / ${t} cm, also α ≈ ${Math.round(x)}°`};})];
   const mittel=[
@@ -767,16 +767,16 @@ function g3d(lv){
     ()=>W(()=>{const H=rnd(6,15),S=rnd(5,20),x=Math.atan(H/S)/GR_;
       return{q:`Die Turnhalle ist ${H} m hoch und wirft einen ${S} m langen Schatten. Unter welchem Winkel fallen die Sonnenstrahlen auf den Boden?`,x,st:0,u:"°",ex:`tan α = ${H} m / ${S} m, also α ≈ ${Math.round(x)}°`};}),
     ()=>W(()=>{const L=rnd(150,200)/100,w=rnd(20,40),x=L*Math.sin(w*GR_);
-      return{q:`Ein Solarmodul ist ${kz(L)} m lang und steht mit ${w}° Neigung auf einem Flachdach. Wie hoch liegt die hintere Kante?`,x,st:2,u:"m",ex:`sin ${w}° = h / ${kz(L)} m, also h = ${kz(L)} m · sin ${w}° ≈ ${zz(x,2)} m`};})];
+      return{q:`Ein Solarmodul ist ${kz(L)} m lang und steht mit ${w}° Neigung auf einem Flachdach. Wie hoch liegt die hintere Kante?`,x,st:2,u:"m",ex:`sin(${w}°) = h / ${kz(L)} m, also h = ${kz(L)} m · sin(${w}°) ≈ ${zz(x,2)} m`};})];
   const schwer=[
     ()=>W(()=>{const B=rnd(8,14),w=rnd(30,50),x=B/2/Math.cos(w*GR_);
-      return{q:`Ein Satteldach ist ${B} m breit und hat ${w}° Dachneigung. Wie lang ist ein Sparren vom First bis zur Traufe (ohne Überstand)?`,x,st:2,u:"m",ex:`Die halbe Breite ${kz(B/2)} m ist die Ankathete: cos ${w}° = ${kz(B/2)} m / s, also s = ${kz(B/2)} m : cos ${w}° ≈ ${zz(x,2)} m`};}),
+      return{q:`Ein Satteldach ist ${B} m breit und hat ${w}° Dachneigung. Wie lang ist ein Sparren vom First bis zur Traufe (ohne Überstand)?`,x,st:2,u:"m",ex:`Die halbe Breite ${kz(B/2)} m ist die Ankathete: cos(${w}°) = ${kz(B/2)} m / s, also s = ${kz(B/2)} m : cos(${w}°) ≈ ${zz(x,2)} m`};}),
     ()=>W(()=>{const A=rnd(20,60),w=rnd(25,55),au=rnd(150,180)/100,x=A*Math.tan(w*GR_)+au;
-      return{q:`Ben steht ${A} m von einem Turm entfernt und misst in ${kz(au)} m Augenhöhe den Höhenwinkel ${w}° zur Turmspitze. Wie hoch ist der Turm?`,x,st:2,u:"m",ex:`tan ${w}° = x / ${A} m, also x = ${A} m · tan ${w}° ≈ ${zz(A*Math.tan(w*GR_),2)} m. Dazu die Augenhöhe: ≈ ${zz(x,2)} m`};}),
+      return{q:`Ben steht ${A} m von einem Turm entfernt und misst in ${kz(au)} m Augenhöhe den Höhenwinkel ${w}° zur Turmspitze. Wie hoch ist der Turm?`,x,st:2,u:"m",ex:`tan(${w}°) = x / ${A} m, also x = ${A} m · tan(${w}°) ≈ ${zz(A*Math.tan(w*GR_),2)} m. Dazu die Augenhöhe: ≈ ${zz(x,2)} m`};}),
     ()=>W(()=>{const L=rnd(80,200),d=rnd(8,30),x=Math.asin(d/L)/GR_;
       return{q:`Das gespannte Seil einer Zipline ist ${L} m lang. Start und Ziel liegen ${d} m übereinander. Unter welchem Winkel zum Boden fällt das Seil?`,x,st:0,u:"°",ex:`sin α = ${d} m / ${L} m, also α ≈ ${Math.round(x)}°`};}),
     ()=>W(()=>{const H=rnd(80,150)/100,w=rnd(20,35),x=H/Math.sin(w*GR_);
-      return{q:`Eine Skaterampe ist ${kz(H)} m hoch. Ihre Fahrbahn steigt mit ${w}° an. Wie lang ist die Fahrbahn?`,x,st:2,u:"m",ex:`sin ${w}° = ${kz(H)} m / f, also f = ${kz(H)} m : sin ${w}° ≈ ${zz(x,2)} m`};})];
+      return{q:`Eine Skaterampe ist ${kz(H)} m hoch. Ihre Fahrbahn steigt mit ${w}° an. Wie lang ist die Fahrbahn?`,x,st:2,u:"m",ex:`sin(${w}°) = ${kz(H)} m / f, also f = ${kz(H)} m : sin(${w}°) ≈ ${zz(x,2)} m`};})];
   return pick([leicht,mittel,schwer][lv])();
 }
 
@@ -859,7 +859,7 @@ function seite4(lv,mitGamma){
   s[k[i]]=k[i]+" = "+kz(G)+" "+U.u;s[k[j]]=k[j]+" = ?";s[k[rest]]="";
   if(mitGamma){wk[j]=w[j]+"°";wk[rest]=w[rest]+"°";}else{wk[i]=w[i]+"°";wk[j]=w[j]+"°";}
   const svg=gdSvg({e,al:w[0],be:w[1],s,wk,w:330});
-  const ex=(mitGamma?`${g[i]} = 180° − ${w[j]}° − ${w[rest]}° = ${w[i]}°. `:"")+`${FRb(k[j],'sin '+g[j])} = ${FRb(k[i],'sin '+g[i])} → ${k[j]} = ${kz(G)} · sin ${w[j]}° ÷ sin ${w[i]}° ≈ ${zz(res,U.st)} ${U.u}`;
+  const ex=(mitGamma?`${g[i]} = 180° − ${w[j]}° − ${w[rest]}° = ${w[i]}°. `:"")+`${FRb(k[j],'sin '+g[j])} = ${FRb(k[i],'sin '+g[i])} → ${k[j]} = ${kz(G)} · sin(${w[j]}°) ÷ sin(${w[i]}°) ≈ ${zz(res,U.st)} ${U.u}`;
   return exH(aufg(`Berechne ${k[j]}. Runde sinnvoll und schreibe die Einheit dazu.`,svg,res,U.st,U.u,ex));
 }
 function winkel4(lv){
@@ -871,7 +871,7 @@ function winkel4(lv){
   const rest=[0,1,2].find(x=>x!==i&&x!==j),s={},wk={};
   s[k[i]]=k[i]+" = "+kz(A)+" "+U.u;s[k[j]]=k[j]+" = "+kz(B)+" "+U.u;s[k[rest]]="";wk[i]=w[i]+"°";wk[j]="?";
   const svg=gdSvg({e,al:w[0],be:w[1],s,wk,w:330});
-  const ex=`${FRb('sin '+g[j],k[j])} = ${FRb('sin '+g[i],k[i])} → sin ${g[j]} = ${kz(B)} · sin ${w[i]}° ÷ ${kz(A)} ≈ ${kz(rw(Math.sin(th*GR_),4))} → ${g[j]} = sin⁻¹(…) ≈ ${Math.round(th)}°`;
+  const ex=`${FRb('sin '+g[j],k[j])} = ${FRb('sin '+g[i],k[i])} → sin ${g[j]} = ${kz(B)} · sin(${w[i]}°) ÷ ${kz(A)} ≈ ${kz(rw(Math.sin(th*GR_),4))} → ${g[j]} = sin⁻¹(…) ≈ ${Math.round(th)}°`;
   return exH(aufg(`Berechne den Winkel ${g[j]}. Runde auf ganze Grad.`,svg,th,0,"°",ex));
 }
 function g4b(lv){
@@ -886,34 +886,34 @@ function g4c(lv){
   const leicht=[
     ()=>W(()=>{const d=rnd(5,15)*10,al=rnd(40,75),be=rnd(40,75),ga=180-al-be,x=d*sd(be)/sd(ga);
       return{q:`Ben und Lea stehen ${d} m auseinander und peilen eine Drohne an. Bei Ben misst der Winkel ${al}°, bei Lea ${be}°. Wie weit ist die Drohne von Ben entfernt?`,x,st:2,u:"m",
-        ex:`Winkel an der Drohne: 180° − ${al}° − ${be}° = ${ga}°. Abstand = ${d} · sin ${be}° ÷ sin ${ga}° ≈ ${zz(x,2)} m`};}),
+        ex:`Winkel an der Drohne: 180° − ${al}° − ${be}° = ${ga}°. Abstand = ${d} · sin(${be}°) ÷ sin(${ga}°) ≈ ${zz(x,2)} m`};}),
     ()=>W(()=>{const d=rnd(3,8)*10,al=rnd(55,80),be=rnd(45,75),ga=180-al-be,x=d*sd(be)/sd(ga);
       return{q:`Mia und Tim stehen am Flussufer ${d} m auseinander. Am anderen Ufer steht ein Baum. Bei Mia misst der Winkel zwischen Ufer und Baum ${al}°, bei Tim ${be}°. Wie weit ist der Baum von Mia entfernt?`,x,st:2,u:"m",
-        ex:`Winkel am Baum: 180° − ${al}° − ${be}° = ${ga}°. Entfernung = ${d} · sin ${be}° ÷ sin ${ga}° ≈ ${zz(x,2)} m`};}),
+        ex:`Winkel am Baum: 180° − ${al}° − ${be}° = ${ga}°. Entfernung = ${d} · sin(${be}°) ÷ sin(${ga}°) ≈ ${zz(x,2)} m`};}),
     ()=>W(()=>{const d=rnd(20,60)/10,al=rnd(40,80),be=rnd(40,80),ga=180-al-be,x=d*sd(be)/sd(ga);
       return{q:`Zwei Handymasten stehen ${kz(d)} km auseinander. Lenas Handy wird geortet: Am ersten Mast misst der Winkel ${al}°, am zweiten ${be}°. Wie weit ist das Handy vom ersten Mast entfernt?`,x,st:3,u:"km",
-        ex:`Winkel am Handy: 180° − ${al}° − ${be}° = ${ga}°. Entfernung = ${kz(d)} · sin ${be}° ÷ sin ${ga}° ≈ ${zz(x,3)} km`};})];
+        ex:`Winkel am Handy: 180° − ${al}° − ${be}° = ${ga}°. Entfernung = ${kz(d)} · sin(${be}°) ÷ sin(${ga}°) ≈ ${zz(x,3)} km`};})];
   const mittel=[
     ()=>W(()=>{const B=rnd(8,14),a1=rnd(30,40),a2=rnd(45,60),x=B*sd(a1)/sd(180-a1-a2);
       return{q:`Ein Haus ist ${B} m breit. Die beiden Dachflächen sind verschieden steil: Die eine Seite hat ${a1}° Neigung, die andere ${a2}°. Wie lang ist die steilere Dachfläche (vom First bis zur Traufe)?`,x,st:2,u:"m",
-        ex:`Winkel am First: 180° − ${a1}° − ${a2}° = ${180-a1-a2}°. Die steilere Dachfläche liegt dem ${a1}°-Winkel gegenüber: ${B} · sin ${a1}° ÷ sin ${180-a1-a2}° ≈ ${zz(x,2)} m`};}),
+        ex:`Winkel am First: 180° − ${a1}° − ${a2}° = ${180-a1-a2}°. Die steilere Dachfläche liegt dem ${a1}°-Winkel gegenüber: ${B} · sin(${a1}°) ÷ sin(${180-a1-a2}°) ≈ ${zz(x,2)} m`};}),
     ()=>W(()=>{const d=rnd(15,40)*10,al=rnd(35,70),be=rnd(60,100),ga=180-al-be,x=d*sd(al)/sd(ga);
       return{q:`Bei einer Segelregatta liegen die Bojen A und B ${d} m auseinander. An Boje A misst man zur Boje C den Winkel ${al}°, an Boje B den Winkel ${be}°. Wie weit ist es von Boje B zur Boje C?`,x,st:2,u:"m",
-        ex:`Winkel an C: 180° − ${al}° − ${be}° = ${ga}°. BC = ${d} · sin ${al}° ÷ sin ${ga}° ≈ ${zz(x,2)} m`};}),
+        ex:`Winkel an C: 180° − ${al}° − ${be}° = ${ga}°. BC = ${d} · sin(${al}°) ÷ sin(${ga}°) ≈ ${zz(x,2)} m`};}),
     ()=>W(()=>{const L=rnd(70,120)/10,ga=rnd(60,110),Kk=rw(L*rnd(45,80)/100,1),x=asd(Kk*sd(ga)/L);
       return{q:`Ein dreieckiges Beet im Schulgarten hat zwei Seiten von ${kz(L)} m und ${kz(Kk)} m. Der Winkel gegenüber der ${kz(L)}-m-Seite ist ${ga}° groß. Wie groß ist der Winkel gegenüber der ${kz(Kk)}-m-Seite?`,x,st:0,u:"°",
-        ex:`sin x = ${kz(Kk)} · sin ${ga}° ÷ ${kz(L)} ≈ ${kz(rw(Kk*sd(ga)/L,4))} → x = sin⁻¹(…) ≈ ${Math.round(x)}°`};})];
+        ex:`sin x = ${kz(Kk)} · sin(${ga}°) ÷ ${kz(L)} ≈ ${kz(rw(Kk*sd(ga)/L,4))} → x = sin⁻¹(…) ≈ ${Math.round(x)}°`};})];
   const zw=(v,x)=>`${zz(v,2)} m`+(zz(v,2)!==zz(x,2)?` (mit dem genauen Zwischenwert ${zz(x,2)} m, beides richtig)`:"");
   const schwer=[
     ()=>W(()=>{const d=rnd(3,8)*10,w1=rnd(20,35),w2=w1+rnd(10,25),s=d*sd(w1)/sd(w2-w1),s2=rw(s,2),x=s*sd(w2);
       return{q:`Jonas und Emma messen den Höhenwinkel zur Spitze eines Freefall-Towers. Jonas steht weiter weg und misst ${w1}°. Emma steht ${d} m näher am Turm und misst ${w2}°. Wie hoch ist der Turm (ohne Augenhöhe)? Runde Zwischenergebnisse und das Ergebnis auf zwei Nachkommastellen.`,x,st:2,u:"m",alt:[s2*sd(w2),rw(d*sd(w2)/sd(w2-w1),2)*sd(w1)],
-        ex:`Dreieck Jonas–Emma–Spitze: Winkel an der Spitze ${w2}° − ${w1}° = ${w2-w1}°. Emma bis Spitze: ${d} · sin ${w1}° ÷ sin ${w2-w1}° ≈ ${zz(s,2)} m. Höhe = ${zz(s,2)} · sin ${w2}° ≈ ${zw(s2*sd(w2),x)}`};}),
+        ex:`Dreieck Jonas–Emma–Spitze: Winkel an der Spitze ${w2}° − ${w1}° = ${w2-w1}°. Emma bis Spitze: ${d} · sin(${w1}°) ÷ sin(${w2-w1}°) ≈ ${zz(s,2)} m. Höhe = ${zz(s,2)} · sin(${w2}°) ≈ ${zw(s2*sd(w2),x)}`};}),
     ()=>W(()=>{const d=rnd(4,10)*10,al=rnd(50,75),be=rnd(50,75),ga=180-al-be,s=d*sd(be)/sd(ga),s2=rw(s,2),x=s*sd(al);
       return{q:`Mia und Tim stehen am Flussufer ${d} m auseinander. Ein Baum steht direkt am anderen Ufer. Bei Mia misst der Winkel zwischen Ufer und Baum ${al}°, bei Tim ${be}°. Wie breit ist der Fluss? Runde Zwischenergebnisse und das Ergebnis auf zwei Nachkommastellen.`,x,st:2,u:"m",alt:[s2*sd(al),rw(d*sd(al)/sd(ga),2)*sd(be)],
-        ex:`Mia bis Baum: ${d} · sin ${be}° ÷ sin ${ga}° ≈ ${zz(s,2)} m. Breite = ${zz(s,2)} · sin ${al}° ≈ ${zw(s2*sd(al),x)}`};}),
+        ex:`Mia bis Baum: ${d} · sin(${be}°) ÷ sin(${ga}°) ≈ ${zz(s,2)} m. Breite = ${zz(s,2)} · sin(${al}°) ≈ ${zw(s2*sd(al),x)}`};}),
     ()=>W(()=>{const d=rnd(5,15)*10,al=rnd(30,60),be=rnd(30,60),ga=180-al-be,s=d*sd(be)/sd(ga),s2=rw(s,2),x=s*sd(al);
       return{q:`Ben und Lea stehen ${d} m auseinander, die Drohne fliegt zwischen ihnen. Ben sieht sie unter dem Höhenwinkel ${al}°, Lea unter ${be}°. Wie hoch fliegt die Drohne (ohne Augenhöhe)? Runde Zwischenergebnisse und das Ergebnis auf zwei Nachkommastellen.`,x,st:2,u:"m",alt:[s2*sd(al),rw(d*sd(al)/sd(ga),2)*sd(be)],
-        ex:`Ben bis Drohne: ${d} · sin ${be}° ÷ sin ${ga}° ≈ ${zz(s,2)} m. Höhe = ${zz(s,2)} · sin ${al}° ≈ ${zw(s2*sd(al),x)}`};})];
+        ex:`Ben bis Drohne: ${d} · sin(${be}°) ÷ sin(${ga}°) ≈ ${zz(s,2)} m. Höhe = ${zz(s,2)} · sin(${al}°) ≈ ${zw(s2*sd(al),x)}`};})];
   return pick([leicht,mittel,schwer][lv])();
 }
 /* 4-4 Flächeninhalt */
@@ -925,7 +925,7 @@ function g4d(lv){
     const j1=(i+1)%3,j2=(i+2)%3,s={},wk={};s[k[j1]]=k[j1]+" = "+kz(s1)+" "+U.u;s[k[j2]]=k[j2]+" = "+kz(s2)+" "+U.u;s[k[i]]="";wk[i]=w[i]+"°";
     const svg=gdSvg({e,al:w[0],be:w[1],s,wk,w:330});
     return exH(aufg("Berechne den Flächeninhalt. Runde auf zwei Nachkommastellen und schreibe die Einheit dazu.",svg,A,2,U.u+"²",
-      `Der Winkel ${g[i]} liegt zwischen ${k[j1]} und ${k[j2]}: A = ${FRb(1,2)} · ${kz(s1)} · ${kz(s2)} · sin ${w[i]}° ≈ ${zz(A,2)} ${U.u}²`));}
+      `Der Winkel ${g[i]} liegt zwischen ${k[j1]} und ${k[j2]}: A = ${FRb(1,2)} · ${kz(s1)} · ${kz(s2)} · sin(${w[i]}°) ≈ ${zz(A,2)} ${U.u}²`));}
   /* ★★★: erst fehlende Seite (Innenwinkelsumme + Sinussatz), dann Fläche */
   const e=pick([["A","B","C"],...NAMEN4]),k=e.map(x=>x.toLowerCase()),g=e.map(x=>GRK[x]);
   let w,i,j,G,b,b2,A,A2,t=0;
@@ -934,7 +934,7 @@ function g4d(lv){
   const r=[0,1,2].find(x=>x!==i&&x!==j),s={},wk={};s[k[i]]=k[i]+" = "+kz(G)+" cm";s[k[j]]="";s[k[r]]="";wk[i]=w[i]+"°";wk[j]=w[j]+"°";
   const svg=gdSvg({e,al:w[0],be:w[1],s,wk,w:330});
   const a=aufg("Berechne den Flächeninhalt. Runde auf zwei Nachkommastellen und schreibe die Einheit dazu.",svg,A2,2,"cm²",
-    `${g[r]} = 180° − ${w[i]}° − ${w[j]}° = ${w[r]}°. ${k[j]} = ${kz(G)} · sin ${w[j]}° ÷ sin ${w[i]}° ≈ ${kz(b2)} cm. A = ${FRb(1,2)} · ${kz(G)} · ${kz(b2)} · sin ${w[r]}° ≈ ${zz(A2,2)} cm² (mit dem genauen Wert ${zz(A,2)} cm², beides richtig)`);
+    `${g[r]} = 180° − ${w[i]}° − ${w[j]}° = ${w[r]}°. ${k[j]} = ${kz(G)} · sin(${w[j]}°) ÷ sin(${w[i]}°) ≈ ${kz(b2)} cm. A = ${FRb(1,2)} · ${kz(G)} · ${kz(b2)} · sin(${w[r]}°) ≈ ${zz(A2,2)} cm² (mit dem genauen Wert ${zz(A,2)} cm², beides richtig)`);
   a.alt=[rw(A,2)];return exH(a);
 }
 
@@ -983,7 +983,7 @@ function seite5(lv){
   s[k[i]]=k[i]+" = ?";s[k[j]]=k[j]+" = "+kz(p)+" "+U.u;s[k[l]]=k[l]+" = "+kz(q)+" "+U.u;wk[i]=w+"°";
   const svg=gdSvg({e,al:A[0],be:A[1],s,wk,w:330});
   const a=aufg(`Berechne ${k[i]}. Runde sinnvoll und schreibe die Einheit dazu.`,svg,res,U.st,U.u,
-    `${k[i]}² = ${kz(p)}² + ${kz(q)}² − 2 · ${kz(p)} · ${kz(q)} · cos ${w}° ≈ ${zz(c2,ND)} → ${k[i]} = √${zz(c2,ND)} ≈ ${zz(res,U.st)} ${U.u}`+(w>90?` (cos ${w}° ist negativ, deshalb wird ${k[i]} besonders lang)`:""));
+    `${k[i]}² = ${kz(p)}² + ${kz(q)}² − 2 · ${kz(p)} · ${kz(q)} · cos(${w}°) ≈ ${zz(c2,ND)} → ${k[i]} = √${zz(c2,ND)} ≈ ${zz(res,U.st)} ${U.u}`+(w>90?` (cos(${w}°) ist negativ, deshalb wird ${k[i]} besonders lang)`:""));
   a.alt=[rw(Math.sqrt(rw(c2,2)),U.st)];a.kat=w>90?"stumpf":"spitz";return a;
 }
 /* 5-3 Winkel berechnen */
@@ -1010,23 +1010,23 @@ function g5d(lv){
   const leicht=[
     ()=>W(()=>{const p=rnd(35,50),q=rnd(30,45),w=rnd(70,140),x=seite(p,q,w);
       return{q:`Du bestellst online eine Klemmlampe. Ihre Arme sind ${p} cm und ${q} cm lang, das Gelenk lässt sich bis ${w}° öffnen. Wie weit reicht die Lampe dann von der Klemme bis zum Lampenkopf?`,x,st:1,u:"cm",
-        ex:`Reichweite² = ${p}² + ${q}² − 2 · ${p} · ${q} · cos ${w}° → Reichweite ≈ ${zz(x,1)} cm`};}),
+        ex:`Reichweite² = ${p}² + ${q}² − 2 · ${p} · ${q} · cos(${w}°) → Reichweite ≈ ${zz(x,1)} cm`};}),
     ()=>W(()=>{const L=rnd(150,220)/100,w=rnd(25,45),x=seite(L,L,w);
       return{q:`Die beiden Holme einer Stehleiter sind je ${kz(L)} m lang. Oben sind sie im Winkel von ${w}° geöffnet. Wie weit stehen die Füße auseinander?`,x,st:2,u:"m",
-        ex:`Abstand² = ${kz(L)}² + ${kz(L)}² − 2 · ${kz(L)} · ${kz(L)} · cos ${w}° → Abstand ≈ ${zz(x,2)} m`};}),
+        ex:`Abstand² = ${kz(L)}² + ${kz(L)}² − 2 · ${kz(L)} · ${kz(L)} · cos(${w}°) → Abstand ≈ ${zz(x,2)} m`};}),
     ()=>W(()=>{const p=rnd(120,250)/100,q=rnd(120,250)/100,w=rnd(55,80),x=seite(p,q,w);
       return{q:`Im Fachwerk eines alten Hauses treffen sich ein ${kz(p)} m und ein ${kz(q)} m langer Balken im Winkel von ${w}°. Eine Strebe verbindet ihre Enden. Wie lang ist die Strebe?`,x,st:2,u:"m",
-        ex:`Strebe² = ${kz(p)}² + ${kz(q)}² − 2 · ${kz(p)} · ${kz(q)} · cos ${w}° → Strebe ≈ ${zz(x,2)} m`};})];
+        ex:`Strebe² = ${kz(p)}² + ${kz(q)}² − 2 · ${kz(p)} · ${kz(q)} · cos(${w}°) → Strebe ≈ ${zz(x,2)} m`};})];
   const mittel=[
     ()=>W(()=>{const s1=rnd(40,70)/10,s2=rnd(40,70)/10,w=rnd(80,120),x=seite(s1,s2,w);
       return{q:`Die beiden Sparren eines Dachstuhls sind ${kz(s1)} m und ${kz(s2)} m lang. Am First bilden sie einen Winkel von ${w}°. Wie breit ist das Haus (ohne Dachüberstand)?`,x,st:2,u:"m",
-        ex:`Breite² = ${kz(s1)}² + ${kz(s2)}² − 2 · ${kz(s1)} · ${kz(s2)} · cos ${w}° → Breite ≈ ${zz(x,2)} m`};}),
+        ex:`Breite² = ${kz(s1)}² + ${kz(s2)}² − 2 · ${kz(s1)} · ${kz(s2)} · cos(${w}°) → Breite ≈ ${zz(x,2)} m`};}),
     ()=>W(()=>{const p=rnd(30,60)/10,q=rnd(40,80)/10,w=rnd(100,140),x=seite(p,q,w);
       return{q:`In einer Metallbauwerkstatt werden für einen Kranarm zwei Stahlträger von ${kz(p)} m und ${kz(q)} m Länge im Winkel von ${w}° verschweißt. Eine Strebe verbindet ihre Enden. Wie lang ist die Strebe?`,x,st:2,u:"m",
-        ex:`Strebe² = ${kz(p)}² + ${kz(q)}² − 2 · ${kz(p)} · ${kz(q)} · cos ${w}° → Strebe ≈ ${zz(x,2)} m (cos ${w}° ist negativ)`};}),
+        ex:`Strebe² = ${kz(p)}² + ${kz(q)}² − 2 · ${kz(p)} · ${kz(q)} · cos(${w}°) → Strebe ≈ ${zz(x,2)} m (cos(${w}°) ist negativ)`};}),
     ()=>W(()=>{const p=rnd(30,45),q=rnd(30,45),w=rnd(94,104),x=seite(p,q,w);
       return{q:`Ein Tischler baut ein dreieckiges Eckregal für einen Altbau. Die Zimmerecke ist nicht rechtwinklig, sondern ${w}° groß. Die beiden Kanten an der Wand sind ${p} cm und ${q} cm lang. Wie lang ist die vordere Kante?`,x,st:1,u:"cm",
-        ex:`Die Ecke ist nicht 90°, also kein Pythagoras: Kante² = ${p}² + ${q}² − 2 · ${p} · ${q} · cos ${w}° → Kante ≈ ${zz(x,1)} cm`};})];
+        ex:`Die Ecke ist nicht 90°, also kein Pythagoras: Kante² = ${p}² + ${q}² − 2 · ${p} · ${q} · cos(${w}°) → Kante ≈ ${zz(x,1)} cm`};})];
   const BAU=["einer Moschee in Istanbul","einer Pagode in Kyoto","einer Kathedrale in Köln","eines Tempels in Angkor","einer Synagoge in Prag"];
   const schwer=[
     ()=>W(()=>{const s=rnd(45,70)/10,B=rw(s*rnd(120,170)/100,1),x=acd((2*s*s-B*B)/(2*s*s));
